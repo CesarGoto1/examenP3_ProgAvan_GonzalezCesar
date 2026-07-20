@@ -31,5 +31,5 @@ jobs:
       - name: Publicar Artefacto JAR
         uses: actions/upload-artifact@v4
         with:
-          name: springboot-ejecutable-cd
+          name: equipment-loan-gonzalezcesar
           path: build/libs/*.jar
