@@ -8,6 +8,7 @@ import ec.edu.espe.equipmentloangonzalezcesar.repository.LoanRepository;
 import org.junit.jupiter.api.Assertions;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
+import org.mockito.ArgumentCaptor;
 import org.mockito.ArgumentMatchers;
 import org.mockito.Mockito;
 
@@ -107,5 +108,32 @@ public class LoanServiceTest {
         Mockito.verify(loanRepository).existsActiveLoanByCode(equipmentCode);
         Mockito.verify(loanRepository, Mockito.never()).save(ArgumentMatchers.any(EquipmentLoan.class));
         Mockito.verifyNoInteractions(confirmationService);
+    }
+
+    //FEATURE CASO EXITOSO CON ARGUMENT CAPTOR
+    @Test
+    void createLoan_validData_usingArgumentCaptor() {
+        // ARRANGE
+        String borrowerEmail = "cesar.gonzalez@espe.edu.ec";
+        int loanDays = 5;
+        String equipmentCode = "123-ABC";
+
+        System.out.println("---CESAR GONZALEZ - Caso exitoso utilizando ArgumentCaptor---");
+        //Simular dependencias
+        Mockito.when(equipmentPolicyClient.isBlocked(borrowerEmail)).thenReturn(false);
+        Mockito.when(loanRepository.existsActiveLoanByCode(equipmentCode)).thenReturn(false);
+        Mockito.when(loanRepository.save(ArgumentMatchers.any(EquipmentLoan.class))).thenAnswer(
+                invocation -> invocation.getArgument(0));
+        ArgumentCaptor<EquipmentLoan> captor = ArgumentCaptor.forClass(EquipmentLoan.class);
+        // ACT
+        loanService.createLoan(borrowerEmail, loanDays, equipmentCode);
+        Mockito.verify(loanRepository).save(captor.capture());
+        EquipmentLoan capturedReservation = captor.getValue();
+        //VERIFICACION
+        Assertions.assertNotNull(capturedReservation, "La reserva capturada no debe ser nula");
+        Assertions.assertEquals(borrowerEmail, capturedReservation.getBorrowerEmail(), "El correo debe ser igual");
+        Assertions.assertEquals(loanDays, capturedReservation.getLoanDays(), "Las horas debe ser igual");
+        Assertions.assertEquals(equipmentCode, capturedReservation.getEquipmentCode(), "La codigo debe ser igual");
+        Assertions.assertEquals("CREATED", capturedReservation.getStatus(), "El status debe ser igual");
     }
 }
